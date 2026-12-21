@@ -58,6 +58,11 @@ rule all:
             source=SOURCE_NAMES,
             chrom=CHROMS,
         ),
+        expand(
+            f"{WORK_DIR}/output/{{source}}.{{chrom}}.fasta.fai",
+            source=SOURCE_NAMES,
+            chrom=CHROMS,
+        ),
 
 
 ####################################################################################################
@@ -186,4 +191,22 @@ rule create_tsv_fasta:
             --output-base {params.output_base} \
             --contigs {wildcards.chrom} \
             &> {log}
+        """
+
+
+####################################################################################################
+# Index one output FASTA file, so that tools can fetch its sequences by name.
+####################################################################################################
+rule index_tsv_fasta:
+    input:
+        fasta=f"{WORK_DIR}/output/{{source}}.{{chrom}}.fasta",
+    output:
+        fai=f"{WORK_DIR}/output/{{source}}.{{chrom}}.fasta.fai",
+    log:
+        "logs/generate_divref_from_tsv/index_tsv_fasta.{source}.{chrom}.log",
+    shell:
+        """
+        (
+            samtools faidx {input.fasta}
+        ) &> {log}
         """
