@@ -13,6 +13,7 @@ The 25bp sequence context around each haplotype/variant is obtained from the GRC
 An accompanying DuckDB index database contains all of the input haplotypes/variants, their population AFs, and for haplotypes, the empirical AF and AC.
 
 The FASTA files are intended to be used with tools for guide design and off-target nomination that already accept reference sequences in FASTA format.
+Each FASTA file has a `samtools faidx` index (`.fasta.fai`) beside it, because such tools usually fetch sequences by name.
 
 ### `sequences` table columns
 
@@ -102,7 +103,7 @@ the haplotype track.
 The `divref create-duckdb-from-tsv` tool reads the TSV and a small `source_meta.yml` sidecar and
 writes the DuckDB index.
 The workflow then runs `divref create-divref-fasta` to write the per-chromosome FASTA files from
-that index.
+that index, and `samtools faidx` to index each one.
 
 ### Input TSV
 

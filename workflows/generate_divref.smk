@@ -136,6 +136,10 @@ rule all:
             f"{WORK_DIR}/output/hgdp_1kg.haplotypes_gnomad_merge.{{chrom}}.fasta",
             chrom=CHROMS,
         ),
+        expand(
+            f"{WORK_DIR}/output/hgdp_1kg.haplotypes_gnomad_merge.{{chrom}}.fasta.fai",
+            chrom=CHROMS,
+        ),
 
 
 ####################################################################################################
@@ -607,5 +611,23 @@ rule create_divref_fasta:
                 --duckdb-path {input.duckdb} \
                 --output-base {params.output_base} \
                 --contigs {params.contigs}
+        ) &> {log}
+        """
+
+
+####################################################################################################
+# Index one output FASTA file, so that tools can fetch its sequences by name.
+####################################################################################################
+rule index_divref_fasta:
+    input:
+        fasta=f"{WORK_DIR}/output/hgdp_1kg.haplotypes_gnomad_merge.{{chrom}}.fasta",
+    output:
+        fai=f"{WORK_DIR}/output/hgdp_1kg.haplotypes_gnomad_merge.{{chrom}}.fasta.fai",
+    log:
+        "logs/generate_divref/index_divref_fasta.{chrom}.log",
+    shell:
+        """
+        (
+            samtools faidx {input.fasta}
         ) &> {log}
         """
